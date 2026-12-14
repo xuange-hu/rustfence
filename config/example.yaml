@@ -1,0 +1,6 @@
+# 规则严重级
+severity:
+  RF003: high
+  RF004: high
+  RF006: low
+require_safety_comment: true
