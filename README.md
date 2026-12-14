@@ -1,5 +1,9 @@
 # rustfence
 
+[![ci](https://github.com/xuange-hu/rustfence/actions/workflows/ci.yml/badge.svg)](https://github.com/xuange-hu/rustfence/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 > **Rust 内存安全审计** · 零依赖 · 证据式输出 · 两种格式同一结论
 
 ## 定位（一句话）
@@ -7,6 +11,17 @@
 
 ## 市场痛点
 unsafe 是 Rust 的合法逃生口，但审计时无人核对每个 unsafe 是否配了 SAFETY 论证。
+
+## 安装
+
+```bash
+git clone https://github.com/xuange-hu/rustfence
+cd rustfence
+pip install -e .
+rustfence --help
+```
+
+装完就有 `rustfence` 命令；也可以不装，直接 `python -m rustfence`。PyPI 上还没有发布，`pip install rustfence` 目前会 404；要钉版本就用 `pip install "rustfence @ git+https://github.com/xuange-hu/rustfence@v1"`。
 
 ## 三步跑通
 
@@ -45,3 +60,15 @@ PYTHONPATH=src python -m pytest -q -o addopts=
 
 ## 许可
 MIT · xuange-hu
+
+## 同一支工具箱
+
+单点工具各自好用，合起来才是流程：[seclint](https://github.com/xuange-hu/seclint)
+按文件名把配置分派给十个审计器，把各自的 SARIF 归并成一份报告，并标出「两个不共享代码的引擎在同一行上都反对」的那几行。
+
+其余工具：`entropy-lens`、`jwt-forensics`、`gitscrub`、`constant-time-audit`、
+`blast-radius`、`attest-chain`、`policy-ce-engine`、`prompt-inject-lint` / `mnemovet`、
+`sbom-poison-diff`、`pqscope`、`ctwatch`、`bpfwarden`、`workflowlint`、`rbacforge`、
+`rustfence`、`taintpath`。
+
+全库索引在 [@xuange-hu](https://github.com/xuange-hu)。
