@@ -30,7 +30,28 @@ cd rustfence
 python -m rustfence demo --dir demo-out --format text
 ```
 
-真实输出要点：demo lib.rs 命中 RF002/RF003/RF004/RF005/RF001；带 SAFETY: 注释的 unsafe 被正确抑制
+真实输出（本机实跑，6 条：RF001/RF002×2/RF003/RF004/RF005）：
+
+```text
+rustfence report
+  files scanned : 1
+  findings      : 6
+  [high    ] RF004 lib.rs:2 mutable static
+             evidence: static mut COUNTER: u32 = 0;
+  [high    ] RF002 lib.rs:5 raw pointer deref
+             evidence: let v = *ptr;
+  [high    ] RF002 lib.rs:6 raw pointer deref
+             evidence: unsafe { *ptr = v + 1; }
+  [high    ] RF003 lib.rs:7 transmute
+             evidence: let x: i64 = mem::transmute(v as u32);
+  [medium  ] RF005 lib.rs:4 FFI boundary
+             evidence: pub extern "C" fn from_c(ptr: *mut u8) -> i32 {
+  [medium  ] RF001 lib.rs:6 unsafe block
+             evidence: unsafe { *ptr = v + 1; }
+  note: findings are review candidates; safe code can be flagged and unsafe code can hide
+```
+
+带 `SAFETY:` 注释的 unsafe 块会被抑制——这是这套规则里唯一能自动判定「作者已经论证过」的信号。
 
 不传 `--format` 默认 text；传 `--format json` 得到结构化结果，两种格式**共用同一 Report**，结论一致。
 `--fail-on` 可设门禁（默认 none，不拦截）；有发现时按严重级返回 exit 1。
