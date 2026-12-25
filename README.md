@@ -54,7 +54,7 @@ rustfence report
 带 `SAFETY:` 注释的 unsafe 块会被抑制——这是这套规则里唯一能自动判定「作者已经论证过」的信号。
 
 不传 `--format` 默认 text；传 `--format json` 得到结构化结果，两种格式**共用同一 Report**，结论一致。
-`--fail-on` 可设门禁（默认 none，不拦截）；有发现时按严重级返回 exit 1。
+`--fail-on` 可设门禁（默认 none，不拦截）；有发现时按严重级返回 exit 1；路径不存在或读取失败写入 `errors` 并固定退出 2。
 
 ## 配置文件
 `config/example.yaml` 给出关键可调参数（本工具本体零依赖，配置示例用于说明可调维度与集成方式）。

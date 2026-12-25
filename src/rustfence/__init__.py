@@ -64,6 +64,7 @@ class Report:
     findings: list[Finding] = field(default_factory=list)
     files_scanned: int = 0
     notes: list[str] = field(default_factory=list)
+    errors: list[str] = field(default_factory=list)
 
     def sorted(self) -> list[Finding]:
         return sorted(self.findings, key=lambda f: (SEV_ORDER[f.severity], f.source, f.line))
@@ -71,7 +72,7 @@ class Report:
     def as_dict(self) -> dict:
         return {"findings": [f.as_dict() for f in self.sorted()],
                 "finding_count": len(self.findings), "files_scanned": self.files_scanned,
-                "notes": self.notes}
+                "notes": self.notes, "errors": self.errors}
 
 
 def scan_text(text: str, source: str) -> list[Finding]:
@@ -94,20 +95,28 @@ def scan_text(text: str, source: str) -> list[Finding]:
 
 def scan_path(root: str) -> Report:
     rep = Report()
-    for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
-        for name in filenames:
-            if not name.lower().endswith(".rs"):
-                continue
-            path = os.path.join(dirpath, name)
-            try:
-                with open(path, encoding="utf-8", errors="replace") as fh:
-                    text = fh.read()
-            except OSError:
-                continue
-            rep.files_scanned += 1
-            rel = os.path.relpath(path, root).replace("\\", "/")
-            rep.findings.extend(scan_text(text, rel))
+    if not os.path.exists(root):
+        rep.errors.append(f"{root}: path does not exist")
+        return rep
+    if os.path.isfile(root):
+        files, base = [root], os.path.dirname(root) or "."
+    else:
+        files, base = [], root
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
+            for name in filenames:
+                if name.lower().endswith(".rs"):
+                    files.append(os.path.join(dirpath, name))
+    for path in sorted(files):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+        except OSError as exc:
+            rep.errors.append(f"{path}: {exc}")
+            continue
+        rep.files_scanned += 1
+        rel = os.path.relpath(path, base).replace("\\", "/")
+        rep.findings.extend(scan_text(text, rel))
     if not rep.findings:
         rep.notes.append("no unsafe-pattern hit; this is a textual audit, not a compiler/UB check")
     else:
@@ -123,4 +132,6 @@ def render_text(rep: Report) -> str:
         lines.append(f"             evidence: {f.evidence}")
     for n in rep.notes:
         lines.append(f"  note: {n}")
+    for e in rep.errors:
+        lines.append(f"  error: {e}")
     return "\n".join(lines)

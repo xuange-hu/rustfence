@@ -67,3 +67,9 @@ def test_cli_demo_and_gate(tmp_path):
     gate = subprocess.run([sys.executable, "-m", "rustfence", "demo", "--dir", str(out / "d2"),
                            "--format", "text", "--fail-on", "high"], capture_output=True, text=True)
     assert gate.returncode == 1
+
+def test_missing_path_reports_error_and_cli_exits_two(tmp_path):
+    from rustfence.__main__ import main
+    missing = str(tmp_path / "does-not-exist")
+    assert scan_path(missing).errors
+    assert main(["scan", missing]) == 2
